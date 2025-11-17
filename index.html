@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>التحضير والتغييب</title>
+  <style>
+    :root{
+      --bg:#f7f7fb;
+      --card:#ffffff;
+      --text:#111;
+      --muted:#666;
+      --primary:#2563eb;
+      --green:#22c55e;
+      --red:#ef4444;
+      --blue:#3b82f6;
+      --border:#e5e7eb;
+      --shadow:0 10px 18px rgba(0,0,0,.12);
+    }
+    [data-theme="dark"]{
+      --bg:#0b0f14;
+      --card:#121820;
+      --text:#eaeef3;
+      --muted:#a3b0c2;
+      --primary:#3b82f6;
+      --green:#22c55e;
+      --red:#ef4444;
+      --blue:#60a5fa;
+      --border:#1f2937;
+      --shadow:0 10px 18px rgba(0,0,0,.35);
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family: "Cairo", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    .container{max-width:1100px;margin:0 auto;padding:16px}
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+    }
+    .header{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:18px 20px;border-bottom:1px solid var(--border)
+    }
+    .title{font-size:20px;font-weight:700}
+    .muted{color:var(--muted);font-size:13px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{
+      background:var(--primary);
+      color:#fff;
+      border:none;
+      padding:12px 16px;
+      border-radius:14px;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow: 0 8px 0 #1e3a8a, 0 10px 18px rgba(0,0,0,.18); /* 3D */
+      transform: translateY(0);
+      transition: transform .1s ease, box-shadow .1s ease, opacity .2s ease;
+    }
+    .btn:active{transform: translateY(6px); box-shadow: 0 2px 0 #1e3a8a, var(--shadow)}
+    .btn.gray{background:#74829a; box-shadow:0 8px 0 #4b5563, var(--shadow)}
+    .btn.green{background:var(--green); box-shadow:0 8px 0 #166534, var(--shadow)}
+    .btn.red{background:var(--red); box-shadow:0 8px 0 #7f1d1d, var(--shadow)}
+    .btn.blue{background:var(--blue); box-shadow:0 8px 0 #1e3a8a, var(--shadow)}
+    .grid{
+      display:grid;
+      grid-template-columns: 280px 1fr;
+      gap:0;
+      border-top:1px solid var(--border)
+    }
+    .sidebar{border-left:1px solid var(--border);padding:16px}
+    .main{padding:0}
+    .section{padding:16px;border-bottom:1px solid var(--border)}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .input{
+      display:flex;flex-direction:column;gap:6px;min-width:200px
+    }
+    .input input, .input select, .input textarea{
+      background:transparent;color:var(--text);border:1px solid var(--border);
+      border-radius:12px;padding:10px 12px;outline:none
+    }
+    .switch{
+      display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--muted)
+    }
+    .table-wrap{
+      overflow:auto; border-top:1px solid var(--border);
+    }
+    .table{
+      border-collapse:separate; border-spacing:4px; padding:8px;
+      min-width:900px;
+    }
+    .th, .td{
+      text-align:center;
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:6px;
+      background:var(--card);
+      position:relative;
+      min-width:40px;
+      min-height:38px;
+    }
+    .th.sticky, .td.sticky{
+      position:sticky; right:0; z-index:2; background:var(--card)
+    }
+    .day-head{
+      position:sticky; top:0; z-index:3; background:var(--card)
+    }
+    .status-present{background:rgba(34,197,94,.18); border-color:#14b8a6}
+    .status-absent{background:rgba(239,68,68,.18); border-color:#ef4444}
+    .status-excused{background:rgba(59,130,246,.18); border-color:#3b82f6}
+    .status-empty{background:transparent}
+    .toolbar{
+      position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
+      background:var(--card);border:1px solid var(--border);border-radius:16px;
+      box-shadow:var(--shadow);display:flex;gap:8px;padding:8px;z-index:9999
+    }
+    .chip{
+      display:inline-flex;align-items:center;gap:6px;
+      border:1px solid var(--border);border-radius:24px;padding:6px 10px;margin:3px;
+      font-size:12px;background:var(--card)
+    }
+    .list{display:flex;flex-direction:column;gap:8px}
+    .month-item{
+      display:flex;justify-content:space-between;align-items:center;
+      border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card)
+    }
+    .icon{font-weight:700}
+    .danger-zone{border-top:1px dashed var(--border); margin-top:12px; padding-top:12px}
+    .hidden{display:none !important}
+    .right-actions{display:flex;gap:8px;align-items:center}
+    .stat-bar{display:flex;gap:8px;flex-wrap:wrap}
+    .footer{padding:12px;text-align:center;color:var(--muted);font-size:12px}
+    @media (max-width: 860px){
+      .grid{grid-template-columns:1fr}
+      .sidebar{border-left:none;border-top:1px solid var(--border)}
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="container">
+    <!-- Auth Card -->
+    <div id="authCard" class="card">
+      <div class="header">
+        <div>
+          <div class="title">التحضير والتغييب</div>
+          <div class="muted">إدارة حضور وغياب الطلاب لشهر هجري (٣٠ يومًا)</div>
+        </div>
+        <div class="actions">
+          <button class="btn gray" id="toggleThemeBtn">تغيير السمة</button>
+        </div>
+      </div>
+      <div class="section">
+        <div class="row">
+          <div class="input"><label>البريد الإلكتروني</label><input id="email" type="email" placeholder="you@example.com" /></div>
+          <div class="input"><label>كلمة المرور</label><input id="password" type="password" placeholder="••••••••" /></div>
+        </div>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn" id="signInBtn">تسجيل الدخول</button>
+          <button class="btn blue" id="signUpBtn">إنشاء حساب</button>
+        </div>
+        <div class="muted" id="authMsg" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- App Card -->
+    <div id="appCard" class="card hidden">
+      <div class="header">
+        <div>
+          <div class="title">لوحة التحكم</div>
+          <div class="muted" id="profileSummary"></div>
+        </div>
+        <div class="actions right-actions">
+          <button class="btn" id="dashboardBtn">الرئيسية</button>
+          <button class="btn" id="monthsBtn">الأشهر المسجلة</button>
+          <button class="btn" id="statsBtn">الإحصائيات</button>
+          <button class="btn gray" id="settingsBtn">الإعدادات</button>
+          <button class="btn red" id="signOutBtn">تسجيل الخروج</button>
+        </div>
+      </div>
+
+      <!-- Main grid -->
+      <div class="grid">
+        <!-- Sidebar -->
+        <div class="sidebar">
+          <div class="section">
+            <div class="title" style="font-size:16px">بيانات الشهر</div>
+            <div class="row" style="margin-top:8px">
+              <div class="input"><label>اسم المسؤول</label><input id="adminName" /></div>
+              <div class="input"><label>اسم المستوى</label><input id="levelName" /></div>
+              <div class="input"><label>اسم المركز</label><input id="centerName" /></div>
+              <div class="input"><label>السنة الهجرية</label><input id="hYear" type="number" min="1" /></div>
+              <div class="input"><label>الشهر الهجري (1..12)</label><input id="hMonth" type="number" min="1" max="12" /></div>
+              <div class="input"><label>اليوم الأول (0=الأحد..6=السبت)</label><input id="firstWeekday" type="number" min="0" max="6" /></div>
+            </div>
+            <div class="switch"><input type="checkbox" id="enableThu" checked /><label for="enableThu">الخميس ٣ حصص</label></div>
+            <div class="switch"><input type="checkbox" id="enableFri" /><label for="enableFri">الجمعة بدون حصص (تعطيل/تفعيل)</label></div>
+            <div class="actions" style="margin-top:8px">
+              <button class="btn green" id="createMonthBtn">حفظ/توليد الشهر</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="title" style="font-size:16px">إدارة الطلاب</div>
+            <div class="row" style="margin-top:8px">
+              <div class="input" style="flex:1">
+                <label>اسم الطالب</label>
+                <input id="studentNameInput" placeholder="أدخل اسم الطالب" />
+              </div>
+              <button class="btn blue" id="addStudentBtn">إضافة</button>
+            </div>
+            <div id="studentsList" class="list" style="margin-top:8px"></div>
+          </div>
+
+          <div class="section">
+            <div class="title" style="font-size:16px">أدوات الكشف</div>
+            <div class="actions" style="margin-top:8px; flex-wrap:wrap">
+              <button class="btn green" id="exportImageBtn">📷 تنزيل صورة</button>
+              <button class="btn blue" id="exportPdfBtn">📄 تنزيل PDF</button>
+              <button class="btn" id="saveMonthBtn">💾 حفظ الشهر</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="title" style="font-size:16px">التواصل مع المصمم</div>
+            <div class="row" style="margin-top:8px">
+              <a class="btn blue" href="https://wa.me/967784493479" target="_blank">واتساب</a>
+              <a class="btn green" href="tel:+967784493479">اتصال</a>
+            </div>
+            <div class="danger-zone">
+              <button class="btn red" id="wipeDataBtn">محو كل البيانات</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main area -->
+        <div class="main">
+          <!-- Dashboard -->
+          <div id="dashboardView" class="section">
+            <div class="title" style="font-size:18px">الكشف الشهري (٣٠ يومًا × حصص)</div>
+            <div class="muted" style="margin-top:4px">اضغط على أي خانة لتحديد الحالة أو استخدام التخطي.</div>
+            <div id="summaryBar" class="stat-bar" style="margin-top:10px"></div>
+            <div id="tableWrap" class="table-wrap" style="margin-top:8px">
+              <table id="attendanceTable" class="table"></table>
+            </div>
+            <!-- Floating toolbar -->
+            <div id="cellToolbar" class="toolbar hidden">
+              <button class="btn green" data-action="present">✅ حاضر</button>
+              <button class="btn red" data-action="absent">❌ غائب</button>
+              <button class="btn blue" data-action="excused">🟦 مستأذن</button>
+              <button class="btn gray" data-action="skipDown">⬇️ تخطي للأسفل</button>
+              <button class="btn gray" data-action="skipRight">➡️ تخطي للجنب</button>
+            </div>
+          </div>
+
+          <!-- Months list -->
+          <div id="monthsView" class="section hidden">
+            <div class="title" style="font-size:18px">الأشهر المسجلة</div>
+            <div id="monthsList" class="list" style="margin-top:12px"></div>
+          </div>
+
+          <!-- Global stats -->
+          <div id="statsView" class="section hidden">
+            <div class="title" style="font-size:18px">الإحصائيات العامة</div>
+            <div id="globalStats" class="list" style="margin-top:12px"></div>
+            <div class="actions" style="margin-top:8px">
+              <button class="btn" id="exportStatsBtn">تصدير الإحصائيات (CSV)</button>
+            </div>
+          </div>
+
+          <!-- Settings -->
+          <div id="settingsView" class="section hidden">
+            <div class="title" style="font-size:18px">الإعدادات</div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn gray" id="toggleThemeBtn2">تغيير السمة (فاتح/داكن)</button>
+              <button class="btn red" id="signOutBtn2">تسجيل الخروج</button>
+            </div>
+            <div class="muted" style="margin-top:10px">
+              يمكنك تعديل بيانات الملف التعريفي من لوحة "بيانات الشهر" وحفظها مع الشهر.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">تم الحفظ محليًا وربط البيانات بالحساب داخل هذا الجهاز. يمكنك نسخ هذا الملف إلى أي مستودع ونشره مباشرة.</div>
+    </div>
+  </div>
+
+  <script>
+    // ======== Storage & State ========
+    const state = {
+      user: null,             // {email}
+      profile: { adminName:'', levelName:'', centerName:'', theme:'light' },
+      month: null,            // {hYear,hMonth, firstWeekday, thursdayEnabled, fridayEnabled, slotsPerDay[30], isComplete }
+      students: [],           // [{id, name, active}]
+      attendance: {},         // key: `${day}-${slot}-${studentId}` => 'present'|'absent'|'excused'|'empty'
+      monthsIndex: [],        // [{hYear,hMonth,isComplete, savedAt}]
+    };
+
+    const q = sel => document.querySelector(sel);
+    const qa = sel => Array.from(document.querySelectorAll(sel));
+    const saveAll = () => {
+      if(!state.user) return;
+      const k = `attend_app_${state.user.email}`;
+      localStorage.setItem(k, JSON.stringify({
+        profile: state.profile,
+        month: state.month,
+        students: state.students,
+        attendance: state.attendance,
+        monthsIndex: state.monthsIndex
+      }));
+      renderMonthsList(); renderGlobalStats(); updateSummaryBar();
+    };
+    const loadAll = (email) => {
+      const k = `attend_app_${email}`;
+      const raw = localStorage.getItem(k);
+      if(!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    };
+
+    // ======== Auth ========
+    const authCard = q('#authCard');
+    const appCard = q('#appCard');
+    q('#signUpBtn').onclick = () => {
+      const email = q('#email').value.trim();
+      const password = q('#password').value.trim();
+      const msg = q('#authMsg');
+      if(!email || !password){ msg.textContent='الرجاء إدخال بريد وكلمة مرور.'; return; }
+      const existing = loadAll(email);
+      if(existing){ msg.textContent='الحساب موجود بالفعل. استخدم تسجيل الدخول.'; return; }
+      state.user = { email };
+      state.profile = { adminName:'', levelName:'', centerName:'', theme: 'light' };
+      state.month = null; state.students = []; state.attendance = {}; state.monthsIndex = [];
+      msg.textContent='تم إنشاء الحساب محليًا.';
+      authCard.classList.add('hidden'); appCard.classList.remove('hidden');
+      q('body').setAttribute('data-theme', 'light');
+      q('#profileSummary').textContent = `الحساب: ${email}`;
+      saveAll();
+      showView('dashboard');
+    };
+    q('#signInBtn').onclick = () => {
+      const email = q('#email').value.trim();
+      const password = q('#password').value.trim();
+      const msg = q('#authMsg');
+      if(!email || !password){ msg.textContent='أدخل البريد وكلمة المرور.'; return; }
+      const data = loadAll(email);
+      if(!data){ msg.textContent='لا توجد بيانات لهذا البريد. أنشئ حسابًا جديدًا.'; return; }
+      state.user = { email };
+      Object.assign(state.profile, data.profile || {});
+      state.month = data.month || null;
+      state.students = data.students || [];
+      state.attendance = data.attendance || {};
+      state.monthsIndex = data.monthsIndex || [];
+      authCard.classList.add('hidden'); appCard.classList.remove('hidden');
+      q('#profileSummary').textContent = `الحساب: ${email}`;
+      q('body').setAttribute('data-theme', state.profile.theme || 'light');
+      renderStudentsList();
+      renderMonthTable();
+      renderMonthsList();
+      renderGlobalStats();
+      updateSummaryBar();
+      showView('dashboard');
+    };
+    const signOut = () => {
+      state.user = null;
+      authCard.classList.remove('hidden'); appCard.classList.add('hidden');
+      q('#authMsg').textContent = 'تم تسجيل الخروج.';
+    };
+    q('#signOutBtn').onclick = signOut;
+    q('#signOutBtn2').onclick = signOut;
+
+    // ======== Theme ========
+    const toggleTheme = () => {
+      const cur = q('body').getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      q('body').setAttribute('data-theme', cur);
+      state.profile.theme = cur;
+      saveAll();
+    };
+    q('#toggleThemeBtn').onclick = toggleTheme;
+    q('#toggleThemeBtn2').onclick = toggleTheme;
+
+    // ======== Views ========
+    function showView(which){
+      q('#dashboardView').classList.toggle('hidden', which!=='dashboard');
+      q('#monthsView').classList.toggle('hidden', which!=='months');
+      q('#statsView').classList.toggle('hidden', which!=='stats');
+      q('#settingsView').classList.toggle('hidden', which!=='settings');
+    }
+    q('#dashboardBtn').onclick = () => showView('dashboard');
+    q('#monthsBtn').onclick = () => showView('months');
+    q('#statsBtn').onclick = () => showView('stats');
+    q('#settingsBtn').onclick = () => showView('settings');
+
+    // ======== Month generation ========
+    function generateSlots(firstWeekday, thursdayEnabled, fridayEnabled){
+      const slots = new Array(30).fill(5);
+      for(let d=1; d<=30; d++){
+        const weekday = (firstWeekday + (d-1)) % 7; // 0..6
+        if(weekday===4){ // الخميس
+          slots[d-1] = thursdayEnabled ? 3 : 0;
+        }
+        if(weekday===5){ // الجمعة
+          slots[d-1] = fridayEnabled ? 3 : 0;
+        }
+      }
+      return slots;
+    }
+    q('#createMonthBtn').onclick = () => {
+      const month = {
+        hYear: +q('#hYear').value || new Date().getFullYear(),
+        hMonth: +q('#hMonth').value || 1,
+        firstWeekday: +q('#firstWeekday').value || 0,
+        thursdayEnabled: q('#enableThu').checked,
+        fridayEnabled: q('#enableFri').checked,
+        isComplete: false
+      };
+      month.slotsPerDay = generateSlots(month.firstWeekday, month.thursdayEnabled, month.fridayEnabled);
+      state.profile.adminName = q('#adminName').value.trim();
+      state.profile.levelName = q('#levelName').value.trim();
+      state.profile.centerName = q('#centerName').value.trim();
+      state.month = month;
+      renderMonthTable();
+      saveAll();
+      alert('تم حفظ/توليد الشهر.');
+    };
+
+    // ======== Students ========
+    function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+    q('#addStudentBtn').onclick = () => {
+      const name = q('#studentNameInput').value.trim();
+      if(!name) return;
+      state.students.push({id: uid(), name, active:true});
+      q('#studentNameInput').value='';
+      renderStudentsList();
+      renderMonthTable();
+      saveAll();
+    };
+    function renderStudentsList(){
+      const el = q('#studentsList');
+      el.innerHTML = '';
+      state.students.forEach(st=>{
+        const row = document.createElement('div');
+        row.className='month-item';
+        const nameInput = document.createElement('input');
+        nameInput.value = st.name;
+        nameInput.onchange = () => { st.name = nameInput.value.trim(); renderMonthTable(); saveAll(); };
+        nameInput.className = 'input-text';
+        nameInput.style = 'flex:1;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px;';
+        const actions = document.createElement('div');
+        actions.className='actions';
+        const delBtn = document.createElement('button');
+        delBtn.className='btn red'; delBtn.textContent='حذف';
+        delBtn.onclick = ()=>{ if(confirm('تأكيد حذف الطالب؟')){ state.students = state.students.filter(s=>s.id!==st.id); renderStudentsList(); renderMonthTable(); saveAll(); } };
+        actions.appendChild(delBtn);
+        row.appendChild(nameInput); row.appendChild(actions);
+        el.appendChild(row);
+      });
+    }
+
+    // ======== Attendance Table ========
+    let currentCell = null; // {day, slot, studentId}
+    const table = q('#attendanceTable');
+    function renderMonthTable(){
+      if(!state.month){ table.innerHTML = '<tr><td class="td">لم يتم توليد الشهر بعد.</td></tr>'; return; }
+      // Header row: days
+      const days = Array.from({length:30}, (_,i)=>i+1);
+      table.innerHTML='';
+      const header = document.createElement('tr');
+      // sticky student col head
+      const studentHead = document.createElement('th');
+      studentHead.className = 'th sticky';
+      studentHead.textContent = 'الطلاب / الأيام × الحصص';
+      header.appendChild(studentHead);
+      days.forEach(day=>{
+        const th = document.createElement('th');
+        th.className='th day-head';
+        th.textContent = `اليوم ${day} (${state.month.slotsPerDay[day-1]} حصص)`;
+        header.appendChild(th);
+      });
+      table.appendChild(header);
+
+      // Rows per student
+      state.students.forEach(st=>{
+        const tr = document.createElement('tr');
+        const sticky = document.createElement('td');
+        sticky.className='td sticky';
+        sticky.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span>${st.name}</span>
+          <span class="muted" style="font-size:11px">${studentStats(st.id)}</span>
+        </div>`;
+        tr.appendChild(sticky);
+
+        days.forEach(day=>{
+          const slotsCount = state.month.slotsPerDay[day-1];
+          const cell = document.createElement('td');
+          cell.className='td';
+          cell.style.padding='0';
+          const wrap = document.createElement('div');
+          wrap.style.display='grid';
+          wrap.style.gridTemplateColumns=`repeat(${Math.max(1, slotsCount)}, 1fr)`;
+          wrap.style.gap='4px';
+          for(let s=1; s<=Math.max(1,slotsCount); s++){
+            const k = `${day}-${s}-${st.id}`;
+            const status = state.attendance[k] || 'empty';
+            const slotBtn = document.createElement('div');
+            slotBtn.className = `td ${statusClass(status)}`;
+            slotBtn.style.minWidth='36px'; slotBtn.style.minHeight='34px';
+            slotBtn.dataset.key = k;
+            slotBtn.onclick = () => openToolbar(day, s, st.id, slotBtn);
+            wrap.appendChild(slotBtn);
+          }
+          cell.appendChild(wrap);
+          tr.appendChild(cell);
+        });
+        table.appendChild(tr);
+      });
+      updateSummaryBar();
+    }
+    function statusClass(st){
+      return st==='present'?'status-present'
+          : st==='absent'?'status-absent'
+          : st==='excused'?'status-excused'
+          : 'status-empty';
+    }
+    function openToolbar(day, slot, studentId, el){
+      currentCell = {day, slot, studentId, el};
+      q('#cellToolbar').classList.remove('hidden');
+    }
+    qa('#cellToolbar .btn').forEach(b=>{
+      b.onclick = ()=>{
+        if(!currentCell) return;
+        const action = b.dataset.action;
+        const k = `${currentCell.day}-${currentCell.slot}-${currentCell.studentId}`;
+        if(action==='skipDown'){
+          // move to next student same day/slot
+          const idx = state.students.findIndex(s=>s.id===currentCell.studentId);
+          const next = state.students[idx+1];
+          if(next){
+            const nextKey = `${currentCell.day}-${currentCell.slot}-${next.id}`;
+            const nextEl = findCell(nextKey);
+            if(nextEl) nextEl.click();
+          }
+          q('#cellToolbar').classList.add('hidden');
+          return;
+        }
+        if(action==='skipRight'){
+          // move to next slot same day for same student
+          const nextSlot = currentCell.slot + 1;
+          const slotsCount = state.month.slotsPerDay[currentCell.day-1];
+          if(nextSlot<=slotsCount){
+            const nextKey = `${currentCell.day}-${nextSlot}-${currentCell.studentId}`;
+            const nextEl = findCell(nextKey);
+            if(nextEl) nextEl.click();
+          }
+          q('#cellToolbar').classList.add('hidden');
+          return;
+        }
+        // set status
+        state.attendance[k] = action;
+        currentCell.el.className = `td ${statusClass(action)}`;
+        q('#cellToolbar').classList.add('hidden');
+        currentCell = null;
+        saveAll();
+        renderMonthTable(); // refresh stats on sticky col
+      };
+    });
+    function findCell(key){
+      return qa('.td').find(e=>e.dataset?.key===key);
+    }
+
+    // ======== Stats ========
+    function studentStats(studentId){
+      if(!state.month) return '';
+      let p=0,a=0,e=0,empty=0;
+      for(let d=1; d<=30; d++){
+        const slots = state.month.slotsPerDay[d-1];
+        for(let s=1; s<=slots; s++){
+          const v = state.attendance[`${d}-${s}-${studentId}`] || 'empty';
+          if(v==='present') p++; else if(v==='absent') a++;
+          else if(v==='excused') e++; else empty++;
+        }
+      }
+      return `حضور:${p} | غياب:${a} | مستأذن:${e} | غير مسجل:${empty}`;
+    }
+    function updateSummaryBar(){
+      const bar = q('#summaryBar');
+      if(!state.month || state.students.length===0){ bar.innerHTML=''; return; }
+      let totalP=0,totalA=0,totalE=0,totalEmpty=0;
+      state.students.forEach(st=>{
+        const txt = studentStats(st.id);
+        const parts = txt.match(/\d+/g) || [0,0,0,0];
+        totalP += +parts[0]; totalA += +parts[1]; totalE += +parts[2]; totalEmpty += +parts[3];
+      });
+      bar.innerHTML = `
+        <span class="chip">إجمالي الحضور: ${totalP}</span>
+        <span class="chip">إجمالي الغياب: ${totalA}</span>
+        <span class="chip">إجمالي الاستئذان: ${totalE}</span>
+        <span class="chip">غير المسجل: ${totalEmpty}</span>
+      `;
+    }
+
+    // ======== Save month & index ========
+    q('#saveMonthBtn').onclick = ()=>{
+      if(!state.user || !state.month){ alert('لا يوجد شهر لحفظه.'); return; }
+      const exists = state.monthsIndex.find(m=>m.hYear===state.month.hYear && m.hMonth===state.month.hMonth);
+      const item = {
+        hYear: state.month.hYear, hMonth: state.month.hMonth,
+        isComplete: state.month.isComplete || false,
+        savedAt: new Date().toISOString()
+      };
+      if(exists){ Object.assign(exists, item); } else { state.monthsIndex.push(item); }
+      saveAll();
+      alert('تم حفظ الشهر في القائمة.');
+      renderMonthsList();
+    };
+    function renderMonthsList(){
+      const el = q('#monthsList'); el.innerHTML='';
+      state.monthsIndex.sort((a,b)=> (a.hYear-b.hYear)|| (a.hMonth-b.hMonth));
+      state.monthsIndex.forEach(m=>{
+        const row = document.createElement('div'); row.className='month-item';
+        const left = document.createElement('div');
+        left.innerHTML = `<div><strong>السنة:</strong> ${m.hYear} — <strong>الشهر:</strong> ${m.hMonth}</div>
+                          <div class="muted">الحالة: ${m.isComplete?'✅ مكتمل':'قيد التسجيل'}</div>`;
+        const actions = document.createElement('div'); actions.className='actions';
+        const loadBtn = document.createElement('button'); loadBtn.className='btn'; loadBtn.textContent='فتح';
+        loadBtn.onclick = ()=>{
+          alert('تلميح: هذا النموذج أحادي الملف لا يدير أرشفة شهور متعددة كاملة. يمكنك تغيير بيانات الشهر أعلاه ثم حفظه مجددًا.');
+        };
+        actions.appendChild(loadBtn);
+        row.appendChild(left); row.appendChild(actions);
+        el.appendChild(row);
+      });
+    }
+
+    // ======== Global stats ========
+    function renderGlobalStats(){
+      const el = q('#globalStats'); el.innerHTML='';
+      // نجمع حسب الاسم عبر كل الأشهر (مبسّط: يعتمد على السجلات الحالية فقط)
+      const map = new Map();
+      state.students.forEach(st=>{
+        const txt = studentStats(st.id);
+        const n = st.name;
+        const parts = txt.match(/\d+/g) || [0,0,0,0];
+        const cur = map.get(n) || {present:0,absent:0,excused:0,empty:0};
+        cur.present += +parts[0]; cur.absent += +parts[1]; cur.excused += +parts[2]; cur.empty += +parts[3];
+        map.set(n, cur);
+      });
+      map.forEach((v, k)=>{
+        const row = document.createElement('div'); row.className='month-item';
+        row.innerHTML = `<div><strong>${k}</strong></div>
+          <div class="stat-bar">
+            <span class="chip">حضور: ${v.present}</span>
+            <span class="chip">غياب: ${v.absent}</span>
+            <span class="chip">مستأذن: ${v.excused}</span>
+            <span class="chip">غير مسجل: ${v.empty}</span>
+          </div>`;
+        el.appendChild(row);
+      });
+    }
+    q('#exportStatsBtn').onclick = ()=>{
+      let csv = 'اسم الطالب,حضور,غياب,مستأذن,غير مسجل\n';
+      const map = new Map();
+      state.students.forEach(st=>{
+        const txt = studentStats(st.id);
+        const parts = txt.match(/\d+/g) || [0,0,0,0];
+        const cur = map.get(st.name) || {present:0,absent:0,excused:0,empty:0};
+        cur.present += +parts[0]; cur.absent += +parts[1]; cur.excused += +parts[2]; cur.empty += +parts[3];
+        map.set(st.name, cur);
+      });
+      map.forEach((v,k)=>{ csv += `${k},${v.present},${v.absent},${v.excused},${v.empty}\n`; });
+      downloadText(csv, `stats_${Date.now()}.csv`);
+    };
+
+    // ======== Export image/PDF ========
+    function downloadText(text, filename){
+      const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function capturePNG(){
+      // بسيط: نستخدم print إلى PDF أو التصدير إلى PNG عبر SVG رسم سريع للجدول
+      // هنا سنحفظ HTML كملف .html للصورة غير مدعومة محليًا دون مكتبة. سنستخدم print كحل PDF.
+      alert('لاقط PDF: سيتم فتح نافذة طباعة. اختر "حفظ كـ PDF".');
+      window.print();
+    }
+    q('#exportImageBtn').onclick = capturePNG;
+    q('#exportPdfBtn').onclick = ()=>{ window.print(); };
+
+    // ======== Wipe ========
+    q('#wipeDataBtn').onclick = ()=>{
+      if(!state.user){ alert('لا يوجد حساب نشط.'); return; }
+      if(confirm('تأكيد حذف كل البيانات لهذا الحساب؟')){
+        localStorage.removeItem(`attend_app_${state.user.email}`);
+        alert('تم الحذف.'); signOut();
+      }
+    };
+
+    // ======== Init ========
+    function init(){
+      renderStudentsList();
+      renderMonthTable();
+      renderMonthsList();
+      renderGlobalStats();
+    }
+    init();
+  </script>
+</body>
+  </html>
